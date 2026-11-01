@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "perfetto_version": "0.58.2",
+  "processor_version": "v57.2",
+  "traces": [
+    {
+      "path": "0000-raw.pftrace",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "kind": "raw",
+      "reference": "1",
+      "origin_ns": 10
+    },
+    {
+      "path": "0001-raw.pftrace",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "kind": "raw",
+      "reference": "2",
+      "origin_ns": 100
+    },
+    {
+      "path": "0002-raw.pftrace",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "kind": "raw",
+      "reference": "3",
+      "origin_ns": 130
+    },
+    {
+      "path": "0003-raw.pftrace",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "kind": "raw",
+      "reference": "4",
+      "origin_ns": 155
+    },
+    {
+      "path": "0004-unified.pftrace",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "kind": "unified",
+      "reference": "55555555-5555-4555-8555-555555555555",
+      "origin_ns": 10
+    }
+  ],
+  "inputs": []
+}

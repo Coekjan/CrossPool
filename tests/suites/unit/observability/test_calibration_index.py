@@ -19,7 +19,7 @@ from xpool.observability.calibration import (
 )
 from xpool.observability.calibration_index import SamplerDeclaration, SamplerDiagnostics, build_calibration, map_event
 from xpool.observability.errors import ErrorCode
-from xpool.observability.wire import EventKind, EventRole, GraphMode, GraphPhase, PresenceBit
+from xpool.observability.wire import EventRole, GraphEventKind, GraphMode, GraphPhase, PresenceBit
 
 
 def declaration(last: int = 10) -> SamplerDeclaration:
@@ -96,7 +96,7 @@ def test_direct_calibration_still_rejects_reversed_attempt_declarations() -> Non
 
 def test_common_host_identity_and_process_device_domains_remain_independent() -> None:
     host = event(
-        EventKind.GRAPH_CAPTURE_BEGIN,
+        GraphEventKind.GRAPH_CAPTURE_BEGIN,
         producer=1,
         role=EventRole.INSTANCE,
         presence=presence(PresenceBit.GRAPH_TEMPLATE),

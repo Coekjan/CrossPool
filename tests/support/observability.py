@@ -7,7 +7,14 @@ from pathlib import Path
 
 from xpool.observability.models import Event, EventRecord, Metadata
 from xpool.observability.provenance import EventIdentity, Source
-from xpool.observability.wire import EventKind, EventRole, PresenceBit, ResultCode
+from xpool.observability.wire import (
+    CalibrationEventKind,
+    EventKind,
+    EventRole,
+    PresenceBit,
+    ResultCode,
+    TransportEventKind,
+)
 
 RUN_ID = "11111111-1111-4111-8111-111111111111"
 
@@ -147,9 +154,9 @@ def transport(
 
 def transport_results() -> tuple[Event, ...]:
     return (
-        transport(EventKind.RESULT_OBSERVED),
-        transport(EventKind.OUTPUT_COPIED, sequence=2),
-        transport(EventKind.CLOSED, sequence=3, result=ResultCode.SHUTDOWN),
+        transport(TransportEventKind.RESULT_OBSERVED),
+        transport(TransportEventKind.OUTPUT_COPIED, sequence=2),
+        transport(TransportEventKind.CLOSED, sequence=3, result=ResultCode.SHUTDOWN),
     )
 
 
@@ -170,7 +177,7 @@ def calibration_events(
         raw = attempt * step
         before = int(rate * raw) + offset
         sample = event(
-            EventKind.CALIBRATION_SAMPLE_SUCCEEDED,
+            CalibrationEventKind.CALIBRATION_SAMPLE_SUCCEEDED,
             producer=host_producer,
             sequence=attempt + event_sequence_base,
             time=before + width,

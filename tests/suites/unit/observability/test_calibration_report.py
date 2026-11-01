@@ -21,14 +21,14 @@ from xpool.observability import (
     reconstruct,
 )
 from xpool.observability.calibration_report import DomainReport
-from xpool.observability.wire import CONTRACT_VERSION, EventKind
+from xpool.observability.wire import CONTRACT_VERSION, TransportEventKind
 
 
 def test_report_denominators_phase_measurements_and_deterministic_json() -> None:
     samples = calibration_events()
     device = (
-        transport(EventKind.RESULT_OBSERVED, sequence=1, time=55),
-        transport(EventKind.OUTPUT_COPIED, sequence=2, time=105),
+        transport(TransportEventKind.RESULT_OBSERVED, sequence=1, time=55),
+        transport(TransportEventKind.OUTPUT_COPIED, sequence=2, time=105),
     )
     view = reconstruct((*samples, *device))
     declaration = SamplerDeclaration(

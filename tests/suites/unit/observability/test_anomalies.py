@@ -6,12 +6,12 @@ import pytest
 from tests.support.observability import event, presence
 
 from xpool.observability import Event, ObservationError, reconstruct
-from xpool.observability.wire import EventKind, EventRole, PresenceBit, ResultCode
+from xpool.observability.wire import EventRole, PresenceBit, ResultCode, TransportEventKind
 
 
 def opening() -> Event:
     return event(
-        EventKind.TRANSPORT_ANOMALY,
+        TransportEventKind.TRANSPORT_ANOMALY,
         producer=2,
         time=130,
         presence=presence(
@@ -26,7 +26,7 @@ def opening() -> Event:
         endpoint_sequence=1,
         operation_sequence=1,
         role=EventRole.ATNAGENT,
-        data0=EventKind.REQUEST_OBSERVED,
+        data0=TransportEventKind.REQUEST_OBSERVED,
         data1=(1 << 32) | 99,
         data2=1 << 32,
         data4=2,
@@ -43,7 +43,7 @@ def terminal(event: Event, *, result: ResultCode = ResultCode.PROTOCOL_MISMATCH,
     return changed(
         event,
         event_sequence=event.record.event_sequence + 1,
-        data0=EventKind.RESULT_PUBLISHED,
+        data0=TransportEventKind.RESULT_PUBLISHED,
         raw_time_ns=time,
         presence=event.record.presence | (1 << PresenceBit.RESULT_CODE),
         result_code=result,
@@ -68,7 +68,7 @@ def test_loss_preserves_raw_request_and_only_retained_boundaries(retained: str) 
         assert "result_code" not in observation.facts
         assert "unknown_result" in result.quality.codes
     else:
-        assert observation.transport_results[EventKind.RESULT_PUBLISHED] == ResultCode.PROTOCOL_MISMATCH
+        assert observation.transport_results[TransportEventKind.RESULT_PUBLISHED] == ResultCode.PROTOCOL_MISMATCH
     processing = next(interval for interval in result.intervals if interval.name == "request_processing")
     assert processing.status == ("complete" if retained == "both" else "partial")
     assert (processing.duration_ns is not None) == (retained == "both")
@@ -82,8 +82,8 @@ def test_shutdown_and_recorded_zero_do_not_become_rejection_or_missing_time() ->
     end = terminal(opening(), result=ResultCode.SHUTDOWN, time=0)
     result = reconstruct((end,))
     (observation,) = result.of_kind("operation")[0].observations.values()
-    assert observation.transport_results[EventKind.RESULT_PUBLISHED] == ResultCode.SHUTDOWN
-    assert observation.events[EventKind.RESULT_PUBLISHED].record.raw_time_ns == 0
+    assert observation.transport_results[TransportEventKind.RESULT_PUBLISHED] == ResultCode.SHUTDOWN
+    assert observation.events[TransportEventKind.RESULT_PUBLISHED].record.raw_time_ns == 0
     assert "unknown_result" not in result.quality.codes
     assert all(interval.duration_ns is None for interval in result.intervals)
 
@@ -93,7 +93,7 @@ def test_distinct_anomaly_boundaries_are_not_semantic_duplicates() -> None:
     result = reconstruct((start, terminal(start)))
     assert "duplicate_event" not in result.quality.codes
     (observation,) = result.of_kind("operation")[0].observations.values()
-    assert set(observation.events) == {EventKind.REQUEST_OBSERVED, EventKind.RESULT_PUBLISHED}
+    assert set(observation.events) == {TransportEventKind.REQUEST_OBSERVED, TransportEventKind.RESULT_PUBLISHED}
 
 
 def test_semantic_duplicate_counts_one_boundary_and_operation() -> None:
@@ -143,7 +143,7 @@ def test_conflicting_repeated_local_result_is_rejected() -> None:
 def test_ordinary_and_anomalous_representations_of_one_operation_conflict() -> None:
     ordinary = changed(
         opening(),
-        kind=EventKind.REQUEST_OBSERVED,
+        kind=TransportEventKind.REQUEST_OBSERVED,
         data0=0,
         data1=0,
         data2=0,

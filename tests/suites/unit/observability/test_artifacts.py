@@ -37,6 +37,11 @@ def test_reader_retains_record_and_source(tmp_path: Path) -> None:
         ("identity", ErrorCode.IDENTITY_CONFLICT),
         ("shape", ErrorCode.INVALID_EVENT),
         ("dtype", ErrorCode.INVALID_EVENT),
+        ("unexpected", ErrorCode.IDENTITY_CONFLICT),
+        ("missing_contract_version", ErrorCode.IDENTITY_CONFLICT),
+        ("missing_run_id", ErrorCode.IDENTITY_CONFLICT),
+        ("missing_producer_id", ErrorCode.IDENTITY_CONFLICT),
+        ("missing_records", ErrorCode.IDENTITY_CONFLICT),
     ],
 )
 def test_routing_tensor_validation(tmp_path: Path, failure: str | None, code: ErrorCode | None) -> None:
@@ -62,18 +67,24 @@ def test_routing_tensor_validation(tmp_path: Path, failure: str | None, code: Er
         dtypes=["int32", "float32"],
     )
 
+    tensor_metadata = {
+        "contract_version": "6" if failure == "identity" else "8",
+        "run_id": RUN_ID,
+        "producer_id": "5",
+        "records": json.dumps([entry.model_dump(include=set(TensorRecord.model_fields))]),
+    }
+    if failure == "unexpected":
+        tensor_metadata[failure] = "1"
+    elif failure is not None and failure.startswith("missing_"):
+        del tensor_metadata[failure.removeprefix("missing_")]
+
     save_file(
         {
             ids_key: np.array([[3, 4]] if failure == "shape" else [[3]], dtype=np.int32),
             weights_key: np.array([[1.0]], dtype=np.float64 if failure == "dtype" else np.float32),
         },
         path,
-        metadata={
-            "contract_version": "6" if failure == "identity" else "8",
-            "run_id": RUN_ID,
-            "producer_id": "5",
-            "records": json.dumps([entry.model_dump(include=set(TensorRecord.model_fields))]),
-        },
+        metadata=tensor_metadata,
     )
     if code is None:
         verify_tensors(path, entry, metadata(5))

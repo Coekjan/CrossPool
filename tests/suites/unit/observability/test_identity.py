@@ -4,7 +4,7 @@ import pytest
 from tests.support.observability import event, transport_results
 
 from xpool.observability import reconstruct
-from xpool.observability.wire import EventKind, EventRole
+from xpool.observability.wire import CalibrationEventKind, EventRole
 
 
 def test_identical_local_ids_in_different_runs_are_distinct() -> None:
@@ -21,7 +21,7 @@ def test_identical_local_ids_in_different_runs_are_distinct() -> None:
 @pytest.mark.parametrize("failed", [False, True])
 def test_calibration_retains_only_observed_timestamps(failed: bool) -> None:
     sample_event = event(
-        EventKind.CALIBRATION_SAMPLE_FAILED if failed else EventKind.CALIBRATION_SAMPLE_SUCCEEDED,
+        CalibrationEventKind.CALIBRATION_SAMPLE_FAILED if failed else CalibrationEventKind.CALIBRATION_SAMPLE_SUCCEEDED,
         producer=1,
         role=EventRole.COLLECTOR,
         data0=90,
