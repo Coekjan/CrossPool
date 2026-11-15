@@ -1,6 +1,8 @@
 """Small valid artifact inputs shared by offline observation tests."""
 
 import json
+from dataclasses import replace
+from fractions import Fraction
 from pathlib import Path
 
 from xpool.observability.models import Event, EventRecord, Metadata
@@ -110,11 +112,13 @@ def event(kind: EventKind, *, producer: int = 3, sequence: int = 1, time: int = 
     return Event(record, source, document)
 
 
-def transport(kind: EventKind, *, sequence: int = 1, result: ResultCode = ResultCode.OK) -> Event:
+def transport(
+    kind: EventKind, *, sequence: int = 1, time: int | None = None, result: ResultCode = ResultCode.OK
+) -> Event:
     return event(
         kind,
         sequence=sequence,
-        time=100 + sequence,
+        time=100 + sequence if time is None else time,
         presence=presence(
             PresenceBit.GENERATION,
             PresenceBit.ENDPOINT,
@@ -147,3 +151,35 @@ def transport_results() -> tuple[Event, ...]:
         transport(EventKind.OUTPUT_COPIED, sequence=2),
         transport(EventKind.CLOSED, sequence=3, result=ResultCode.SHUTDOWN),
     )
+
+
+def calibration_events(
+    *,
+    first: int = 1,
+    step: int = 10,
+    rate: Fraction = Fraction(1),
+    offset: int = 100,
+    width: int = 0,
+    host_producer: int = 1,
+    device_clock_domain_id: int = 2,
+    event_sequence_base: int = 0,
+    document: Metadata | None = None,
+) -> tuple[Event, ...]:
+    events = []
+    for attempt in range(first, first + 10):
+        raw = attempt * step
+        before = int(rate * raw) + offset
+        sample = event(
+            EventKind.CALIBRATION_SAMPLE_SUCCEEDED,
+            producer=host_producer,
+            sequence=attempt + event_sequence_base,
+            time=before + width,
+            role=EventRole.COLLECTOR,
+            data0=before,
+            data1=raw,
+            data2=before + width,
+            data3=device_clock_domain_id,
+            data4=attempt,
+        )
+        events.append(sample if document is None else replace(sample, metadata=document))
+    return tuple(events)
