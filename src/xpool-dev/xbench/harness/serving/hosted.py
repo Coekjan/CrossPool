@@ -218,8 +218,11 @@ class HostedServingAdapter:
             address = (connection.laddr.ip, connection.laddr.port)
             if address not in expected:
                 continue
+            # Retry ownership on the next poll if the socket scan missed its PID.
+            if connection.pid is None:
+                continue
             try:
-                group = os.getpgid(connection.pid) if connection.pid is not None else None
+                group = os.getpgid(connection.pid)
             except ProcessLookupError:
                 continue
             if group != owner.process.pid:
