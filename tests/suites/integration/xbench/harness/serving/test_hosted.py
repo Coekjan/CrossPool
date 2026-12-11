@@ -492,6 +492,49 @@ def test_hosted_skips_a_locked_but_tcp_free_port(tmp_path: Path, monkeypatch: py
                 item.close()
 
 
+def test_hosted_retries_listener_with_unknown_pid(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    case = BenchCatalog.from_file(hosted_catalogue(tmp_path, behavior="missing-record")).cases[0]
+    assert isinstance(case, HostedBenchCase)
+    deadline = time.monotonic() + 10
+    declaration = collect_hosted_launch(case, settings_path=tmp_path / "settings.json", deadline=deadline)
+    adapter = HostedServingAdapter(case, declaration, [])
+    owner = OwnedProcessGroup.spawn_logged(
+        "hosted-launcher",
+        [sys.executable, "-c", "import signal; signal.pause()"],
+        cwd=tmp_path,
+        env={},
+        log_path=tmp_path / "launcher.log",
+    )
+    try:
+        adapter.reserve_listeners(deadline)
+        first, second = (
+            SimpleNamespace(
+                status=psutil.CONN_LISTEN,
+                laddr=SimpleNamespace(ip=reservation.host, port=reservation.port),
+                pid=owner.process.pid,
+            )
+            for reservation in adapter.reservations
+        )
+        monkeypatch.setattr(psutil, "net_connections", lambda *, kind: [first, second])
+
+        # An incomplete scan must wait for the next ownership check.
+        first.pid = None
+        assert not adapter.owns_listeners(owner)
+        first.pid = owner.process.pid
+        assert adapter.owns_listeners(owner)
+
+        # An unattributed socket must not hide a confirmed foreign listener.
+        first.pid = None
+        second.pid = os.getpid()
+        with pytest.raises(RuntimeError, match="outside the supervised process group"):
+            adapter.owns_listeners(owner)
+    finally:
+        owner.terminate()
+        owner.close()
+        for reservation in adapter.reservations:
+            reservation.close()
+
+
 def test_hosted_rejects_a_listener_outside_its_process_group(tmp_path: Path) -> None:
     case = BenchCatalog.from_file(hosted_catalogue(tmp_path, behavior="missing-record")).cases[0]
     assert isinstance(case, HostedBenchCase)
