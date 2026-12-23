@@ -102,6 +102,13 @@ def run_ffn_reference_child(
 
     import torch.multiprocessing
 
+    if job.reference == "transformers_falcon":
+        from xtest.harness.sglang.reference.falcon_child import run_falcon_ffn
+
+        run_falcon_ffn(job)
+        connection.send(ffn_protocol.FfnReferenceCompleted(case_count=len(job.cases)))
+        return
+
     rendezvous_path = job.workdir / "torch-distributed-rendezvous"
     rendezvous_uri = rendezvous_path.resolve().as_uri()
     if job.tensor_parallel_size == 1:

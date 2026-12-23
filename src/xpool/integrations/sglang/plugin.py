@@ -32,6 +32,15 @@ def install() -> None:
             client.check_config()
         finally:
             client.close()
+        from sglang.srt.models.registry import ModelRegistry
+
+        from xpool.integrations.sglang.falcon.model import FalconForCausalLM
+
+        registered = ModelRegistry.models.get("FalconForCausalLM")
+        if registered is None:
+            ModelRegistry.register("xpool.integrations.sglang.falcon", strict=True)
+        elif registered is not FalconForCausalLM:
+            raise ValueError("FalconForCausalLM is already registered by another implementation")
         hooks = discover_sglang_hooks()
         for hook in hooks:
             HookRegistry.register(hook.target, hook.handler, hook.kind)

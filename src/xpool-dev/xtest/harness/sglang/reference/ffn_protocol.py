@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +31,7 @@ class FfnReferenceJob:
     tensor_parallel_size: int
     workdir: Path
     cases: tuple[FfnReferenceCaseSpec, ...]
+    reference: Literal["sglang", "transformers_falcon"] = "sglang"
 
 
 @dataclass(frozen=True, slots=True)
