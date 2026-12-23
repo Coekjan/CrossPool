@@ -114,6 +114,7 @@ class E2eFfnNumericalCase(BaseModel):
     deployment: Path
     model_id: ModelId
     layer_ids: tuple[int, ...]
+    reference: Literal["sglang", "transformers_falcon"] = "sglang"
     input_matrix: E2eFfnInputMatrix
     estimated_duration_seconds: float = Field(gt=0)
     timeout_seconds: float = Field(gt=0)

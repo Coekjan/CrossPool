@@ -6,6 +6,7 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import safetensors.torch
 import torch
@@ -69,6 +70,7 @@ def run_ffn_reference(
     cases: Sequence[SglangFfnReferenceCase],
     workdir: Path,
     timeout_seconds: float,
+    reference: Literal["sglang", "transformers_falcon"] = "sglang",
 ) -> tuple[SglangFfnReferenceResult, ...]:
     """Load one raw model, evaluate every case, and retire its isolated child.
 
@@ -133,6 +135,7 @@ def run_ffn_reference(
             tensor_parallel_size=tensor_parallel_size,
             workdir=workdir,
             cases=tuple(case_specs),
+            reference=reference,
         ),
         log_path=workdir / "child.log",
     )

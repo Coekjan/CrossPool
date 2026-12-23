@@ -243,6 +243,7 @@ def run_numerical_case(
         model_path=model_path,
         tensor_parallel_size=ffn_tp_size,
         cases=controlled_cases,
+        reference=case.reference,
     )
     samples_by_rank: list[list[FfnNumericalSampleEvidence]] = [[] for _ in instance_specs]
     reference_by_id = {result.case_id: result for result in reference_results}
@@ -285,6 +286,7 @@ def run_numerical_case(
         evidence = FfnNumericalEvidence(
             model_id=case.model_id,
             model_spec_digest=model_spec.digest(),
+            reference=case.reference,
             generation=ready[0].generation,
             payload_dtype=case.input_matrix.payload_dtype,
             samples=tuple(samples),

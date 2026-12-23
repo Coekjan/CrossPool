@@ -211,6 +211,7 @@ class FfnNumericalEvidence(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     model_id: ModelId
+    reference: str = "sglang"
     model_spec_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     generation: FabricGenerationId
     payload_dtype: QualificationDtype
